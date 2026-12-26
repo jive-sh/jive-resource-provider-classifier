@@ -1,8 +1,17 @@
 import { expect, spyOn, test } from "bun:test";
 import { Resources } from "@jive-sh/workflow-platform";
-import { Resources as LegacyResources } from "workflow-platform-2";
-import { Effect, Option } from "effect";
+import { Resources as Platform2 } from "workflow-platform-2";
+import { Resources as Platform4 } from "workflow-platform-4";
+import { Effect, Option, Record } from "effect";
 import { classifierClient } from "../client/index";
+
+/** Each older platform the client runs on. `bun run test:platform-2` names one in PLATFORM, and its tsconfig puts that one in the newest one's place. */
+const older: Readonly<Record<string, object>> = { "2": Platform2.Resources, "4": Platform4.Resources };
+
+test("runs on the platform it says it does", () => {
+  const maybeOlder = Option.flatMap(Option.fromUndefinedOr(Bun.env["PLATFORM"]), (version) => Record.get(older, version));
+  expect(Object.values(older).filter((each) => each === Resources.Resources)).toEqual(Option.toArray(maybeOlder));
+});
 
 const client = classifierClient({ resource: "skillJudge" });
 const input = {
@@ -16,7 +25,6 @@ const input = {
 const ask = (call: Resources.IResources["call"]) => client.ask(input).pipe(Effect.provideService(Resources.Resources, { call }));
 
 test("uses the host platform's Resources service once without contacting a provider", async () => {
-  expect(Resources.Resources === LegacyResources.Resources).toBe(Option.exists(Option.fromUndefinedOr(Bun.env["PLATFORM_V2"]), (flag) => flag === "1"));
   const fetch = spyOn(globalThis, "fetch").mockRejectedValue(new Error("unexpected provider request"));
   try {
     const failure = new Resources.ResourceCallFailed({ resource: "skillJudge", call: "classifiers.classify", cause: "offline" });
