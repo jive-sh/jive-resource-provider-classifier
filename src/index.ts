@@ -51,6 +51,10 @@ export const classifier = defineResourceProvider({
       listedIn: "everything",
       idAfterChanges: () => "unchanged",
       permissions: ["read", "classify"],
+      permissionCapabilities: {
+        read: ["Read classifier model details", "List available classifier models"],
+        classify: ["Classify input state with yes/no and multiple-choice questions"],
+      },
       requires: { get: "read", list: "read", create: "read", update: "read", remove: "read" },
       operations: {
         classify: { ...OPERATION_DEFAULTS, args: { state: v.any(), questions: v.record(v.string(), question) }, returns: result, requires: "classify" },

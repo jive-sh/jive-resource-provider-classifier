@@ -40,6 +40,13 @@ describe("jive-abstract-resource-provider contract validation", () => {
 
     const published = Schema.encodeSync(ResourceProviderManifestSchema)(manifest);
     expect(Schema.decodeUnknownSync(ResourceProviderManifestSchema, { onExcessProperty: "error" })(published)).toEqual(manifest);
+
+    expect(manifest.resourceTypes.map((type) => ({ name: type.name, permissionCapabilities: type.permissionCapabilities }))).toEqual([
+      { name: "classifier", permissionCapabilities: Option.some(resourceType.permissionCapabilities) },
+    ]);
+    expect(published.resourceTypes.map((type) => ({ name: type.name, permissionCapabilities: Option.fromUndefinedOr(type.permissionCapabilities) }))).toEqual([
+      { name: "classifier", permissionCapabilities: Option.some(resourceType.permissionCapabilities) },
+    ]);
   });
 
   test("validateResourceProvider succeeds directly on classifier", () => {
@@ -76,5 +83,22 @@ describe("what a grant on a classifier is checked against", () => {
     expect(Object.entries(definitions).map(([name, { requires, authorizeOn, idArguments }]) => ({ name, requires, authorizeOn, idArguments }))).toEqual([
       { name: "classify", requires: "classify", authorizeOn: "resource", idArguments: [] },
     ]);
+  });
+
+  test("every resource type declares non-empty permissionCapabilities covering all of its permissions", () => {
+    for (const entry of Object.values(classifier.resourceTypes)) {
+      const capabilities: Readonly<Record<string, ReadonlyArray<string>>> = entry.permissionCapabilities;
+      const entries = Object.entries(capabilities);
+      expect(entries.map(([permission]) => permission)).toEqual([...entry.permissions]);
+      for (const [, bullets] of entries) {
+        expect(bullets.length).toBeGreaterThan(0);
+        for (const bullet of bullets) expect(bullet.trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    expect(resourceType.permissionCapabilities).toEqual({
+      read: ["Read classifier model details", "List available classifier models"],
+      classify: ["Classify input state with yes/no and multiple-choice questions"],
+    });
   });
 });
