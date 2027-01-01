@@ -1,5 +1,6 @@
 {
   "extends": "./tsconfig.json",
+  "exclude": ["dist", "node_modules", "test/platform-7.test.ts"],
   "compilerOptions": {
     "paths": { "@jive-sh/workflow-platform": ["./test/platform-2.ts"] }
   }
