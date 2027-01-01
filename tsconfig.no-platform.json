@@ -1,0 +1,7 @@
+{
+  "extends": "jive-abstract-resource-provider/tsconfig.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "paths": { "@jive-sh/workflow-platform": ["./test/no-platform.ts"] }
+  }
+}
