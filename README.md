@@ -27,7 +27,7 @@ One request covers all questions. The reply includes the model and token usage.
 
 ## Workflow steps
 
-Install `@jive-sh/workflow-platform` `^2.2.0`, `^4.0.0`, `^5.0.0` or `^7.2.0` to use the workflow client. The audit tests it on each.
+Install `@jive-sh/workflow-platform` `^2.2.0`, `^4.0.0`, `^5.0.0`, `^7.2.0` or `^8.0.0` to use the workflow client. The audit tests it on each.
 
 Declare `skillJudge` in the workflow's `resources` and give the step access to it and the platform's
 `Resources.Resources` service. The organization resolves `skillJudge` to the bound model.
@@ -57,7 +57,7 @@ The client keeps the Jev `ask` input and result shape skill refinement uses, inc
 needs no explaining has `Option.none()` for its criterion, which the connector gets as null. The client reports
 an outage of the outside system as `ClassifierUnavailable`, so the workflow can map it to its policy for outside
 services. A refusal or an invalid reply fails with `ClassificationFailed`, and the platform's transport and refusal errors
-propagate as `ResourceCallFailed` (and `ResourceCallRefused` on platform 7).
+propagate as `ResourceCallFailed` (and `ResourceCallRefused` on platform 7 and 8).
 
 ## Implementing it
 
